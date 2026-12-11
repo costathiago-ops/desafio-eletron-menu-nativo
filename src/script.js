@@ -97,6 +97,16 @@ async function onAdicionar() {
   await salvar();
 }
 
+function onNovoItem() {
+  campoNome.focus();
+}
+
+async function onLimparComprados() {
+  itens = itens.filter((item) => !item.comprado);
+  renderizar();
+  await salvar();
+}
+
 
 async function iniciar() {
   itens = await window.api.carregarItens();
@@ -109,5 +119,8 @@ campoNome.addEventListener('keydown', (e) => {
     onAdicionar();
   }
 });
+
+window.api.aoPedirNovoItem(onNovoItem);
+window.api.aoPedirLimparComprados(onLimparComprados);
 
 iniciar();

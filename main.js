@@ -1,7 +1,7 @@
 // main.js — PROCESSO PRINCIPAL da Lista de Compras
 // A lista já é salva em arquivo. Ainda usa o menu padrão do Electron.
 
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, dialog } = require('electron');
 const path = require('node:path');
 const repositorio = require('./repositorio.js');
 
@@ -15,6 +15,45 @@ function criarJanela() {
   });
 
   janela.loadFile(path.join(__dirname, 'src', 'index.html'));
+  criarMenu(janela);
+}
+
+function criarMenu(janela) {
+  const modelo = [
+    {
+      label: 'Arquivo',
+      submenu: [
+        {
+          label: 'Novo item',
+          accelerator: 'CmdOrCtrl+N',
+          click: () => janela.webContents.send('menu:novo-item'),
+        },
+        { type: 'separator' },
+        { role: 'quit', label: 'Sair' },
+      ],
+    },
+    { label: 'Lista', submenu: [
+      {
+        label: 'Limpar comprados',
+        accelerator: 'CmdOrCtrl+Shift+L',
+        click: () => janela.webContents.send('menu:limpar-comprados'),
+      },
+    ] },
+    { label: 'Exibir', submenu: [
+      { role: 'reload', label: 'Recarregar' },
+      { role: 'toggleDevTools', label: 'Ferramentas do desenvolvedor' },
+    ] },
+    { label: 'Ajuda', submenu: [
+      {
+        label: 'Sobre',
+        click: () => dialog.showMessageBox(janela, {
+          type: 'info', title: 'Sobre', message: 'Lista de Compras',
+          detail: 'Versão 1.0\nProgramação Desktop — IFMA Campus Grajaú',
+        }),
+      },
+    ] },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(modelo));
 }
 
 // Os handles só recebem o pedido e delegam ao repositório.
